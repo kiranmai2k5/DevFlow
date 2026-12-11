@@ -1,12 +1,13 @@
 from datetime import datetime
 
 from sqlalchemy import Boolean, DateTime, Integer, String, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
 
 
 class User(Base):
+
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(
@@ -55,4 +56,17 @@ class User(Base):
         server_default=func.now(),
         onupdate=func.now(),
         nullable=False
+    )
+
+    # Projects owned by this user
+    owned_projects = relationship(
+        "Project",
+        back_populates="owner",
+        foreign_keys="Project.owner_id"
+    )
+
+    # Project assignments belonging to this user
+    project_memberships = relationship(
+        "ProjectMember",
+        back_populates="user"
     )

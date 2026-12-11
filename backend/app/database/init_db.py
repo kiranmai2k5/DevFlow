@@ -1,13 +1,14 @@
 from app.database.base import Base
 from app.database.session import engine
 
-# Import all models so SQLAlchemy knows about them
-from app.models import User
+# Import all models
+from app.models import User, Project, ProjectMember
 
 
 def init_db():
     Base.metadata.create_all(bind=engine)
-    print("✅ Database tables created successfully!")
+
+    print("Database tables created successfully!")
 
 
 if __name__ == "__main__":
