@@ -1,20 +1,34 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
+# User Registration Schema
 class UserCreate(BaseModel):
-    full_name: str
+
+    full_name: str = Field(
+        min_length=2,
+        max_length=100
+    )
+
     email: EmailStr
-    password: str
+
+    password: str = Field(
+        min_length=8
+    )
 
 
+# User Login Schema
 class UserLogin(BaseModel):
+
     email: EmailStr
+
     password: str
 
 
+# User Response Schema
 class UserResponse(BaseModel):
+
     id: int
     full_name: str
     email: EmailStr
@@ -23,3 +37,25 @@ class UserResponse(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+# User Profile Update Schema
+class UserUpdate(BaseModel):
+
+    full_name: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=100
+    )
+
+    email: EmailStr | None = None
+
+
+# Password Change Schema
+class PasswordChange(BaseModel):
+
+    current_password: str
+
+    new_password: str = Field(
+        min_length=8
+    )

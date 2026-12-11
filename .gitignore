@@ -25,3 +25,5 @@ backend/structure.txt
 # OS
 Thumbs.db
 .DS_Store
+# Backup files
+backend/app/services/user_service_backup.py
