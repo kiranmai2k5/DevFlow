@@ -70,3 +70,28 @@ class User(Base):
         "ProjectMember",
         back_populates="user"
     )
+
+    assigned_tasks = relationship(
+    "Task",
+    back_populates="assignee",
+    foreign_keys="Task.assigned_to"
+)
+
+    created_tasks = relationship(
+    "Task",
+    back_populates="creator",
+    foreign_keys="Task.created_by"
+)
+    # Tasks assigned to this user
+    assigned_tasks = relationship(
+    "Task",
+    back_populates="assignee",
+    foreign_keys="Task.assigned_to"
+)
+
+    # Tasks created by this user
+    created_tasks = relationship(
+    "Task",
+    back_populates="creator",
+    foreign_keys="Task.created_by"
+)

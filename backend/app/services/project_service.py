@@ -4,6 +4,7 @@ from fastapi import HTTPException, status
 from app.models.project import Project
 from app.models.project_member import ProjectMember
 from app.models.user import User
+from app.models.task import Task
 from app.schemas.project import ProjectCreate, ProjectUpdate
 
 
@@ -99,19 +100,25 @@ class ProjectService:
         )
 
         if current_user.role == "admin":
-            return query.order_by(Project.created_at.desc()).all()
+            return query.order_by(
+                Project.created_at.desc()
+            ).all()
 
         if current_user.role == "manager":
             return query.filter(
                 Project.owner_id == current_user.id
-            ).order_by(Project.created_at.desc()).all()
+            ).order_by(
+                Project.created_at.desc()
+            ).all()
 
         return query.join(
             ProjectMember,
             Project.id == ProjectMember.project_id
         ).filter(
             ProjectMember.user_id == current_user.id
-        ).order_by(Project.created_at.desc()).all()
+        ).order_by(
+            Project.created_at.desc()
+        ).all()
 
     # -----------------------------------------
     # GET PROJECT BY ID
@@ -166,16 +173,23 @@ class ProjectService:
             project, current_user
         )
 
-        update_data = project_data.model_dump(exclude_unset=True)
+        update_data = project_data.model_dump(
+            exclude_unset=True
+        )
 
         new_start_date = update_data.get(
             "start_date", project.start_date
         )
+
         new_end_date = update_data.get(
             "end_date", project.end_date
         )
 
-        if new_end_date < new_start_date:
+        if (
+            new_start_date is not None
+            and new_end_date is not None
+            and new_end_date < new_start_date
+        ):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="End date cannot be earlier than start date"
@@ -342,10 +356,26 @@ class ProjectService:
                 detail="Employee is not assigned to this project"
             )
 
+        # Prevent removal when active tasks are assigned
+        active_tasks = db.query(Task).filter(
+            Task.project_id == project_id,
+            Task.assigned_to == user_id,
+            Task.is_active.is_(True)
+        ).count()
+
+        if active_tasks > 0:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=(
+                    "Cannot remove employee because they have "
+                    "active tasks assigned in this project. "
+                    "Reassign or unassign their tasks first."
+                )
+            )
+
         db.delete(membership)
         db.commit()
 
         return {
             "message": "Employee removed from project successfully"
         }
-    
